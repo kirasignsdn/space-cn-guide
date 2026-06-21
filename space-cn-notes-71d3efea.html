@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>pg模拟器 · 漫游与重现</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: #f5f3ef;
+            color: #1e2a2f;
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ——— HERO 深色头图 ——— */
+        .hero {
+            background: #0b1a20; /* 深墨绿底 */
+            background-image: radial-gradient(circle at 20% 30%, #1e3f4a 0%, #081216 95%);
+            padding: 5rem 1.5rem 4.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -15%;
+            width: 55%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(210, 230, 220, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 350;
+            letter-spacing: 0.06em;
+            color: #e3eeef;
+            line-height: 1.2;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero .sub {
+            margin-top: 1rem;
+            font-size: clamp(0.9rem, 2vw, 1.15rem);
+            color: #b7cfd3;
+            max-width: 640px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 300;
+            line-height: 1.6;
+            border-top: 1px solid rgba(200, 220, 215, 0.15);
+            padding-top: 1.5rem;
+        }
+
+        .hero .sub span {
+            display: inline-block;
+            background: rgba(200, 225, 215, 0.08);
+            padding: 0.1rem 0.8rem;
+            border-radius: 2px;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            color: #cbdcd8;
+        }
+
+        /* ——— 正文区 浅色 ——— */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2.8rem 1.8rem 3.5rem;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            font-weight: 350;
+            letter-spacing: 0.02em;
+            color: #1f3b3f;
+            border-left: 4px solid #a07c6b;  /* 强调色 暖褐 */
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2.2rem;
+        }
+
+        .card {
+            background: #ffffffec;
+            padding: 2rem 2rem 1.8rem;
+            border-radius: 0px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02), 0 8px 20px -12px rgba(0,0,0,0.12);
+            transition: box-shadow 0.2s;
+        }
+
+        .card p {
+            margin-bottom: 1.2rem;
+        }
+
+        .card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .emph-link {
+            color: #8f6a57;
+            text-decoration: none;
+            border-bottom: 1px solid #ceb6a9;
+            transition: color 0.15s, border-color 0.15s;
+            font-weight: 400;
+        }
+
+        .emph-link:hover {
+            color: #4f3327;
+            border-bottom-color: #7f5b48;
+        }
+
+        .inline-tag {
+            display: inline-block;
+            background: #f1ede7;
+            color: #3f5a5a;
+            padding: 0 0.6rem;
+            font-size: 0.85rem;
+            border-radius: 1px;
+        }
+
+        .faq-mini {
+            margin-top: 3rem;
+            background: #f0ebe2;
+            padding: 1.8rem 2rem;
+            border-left: 3px solid #a07c6b;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.8rem;
+        }
+
+        .faq-mini .q {
+            font-weight: 400;
+            color: #2d4649;
+        }
+
+        .faq-mini .a {
+            color: #4c5d5d;
+            max-width: 480px;
+        }
+
+        .faq-mini .a a {
+            color: #8f6a57;
+            text-decoration: none;
+            border-bottom: 1px dotted #bc9f8e;
+        }
+
+        .faq-mini .a a:hover {
+            border-bottom-style: solid;
+            color: #4d352a;
+        }
+
+        .footer-note {
+            margin-top: 3.8rem;
+            padding-top: 1.8rem;
+            border-top: 1px solid #d8cfc2;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #637474;
+        }
+
+        .footer-note a {
+            color: #8f6a57;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-decoration-thickness: 0.5px;
+        }
+
+        .footer-note a:hover {
+            color: #3f2f25;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #d8cfc2;
+            margin: 1.8rem 0;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .hero {
+                padding: 3.5rem 1.2rem 3rem;
+            }
+            .container {
+                padding: 2rem 1.2rem 2.5rem;
+            }
+            .card {
+                padding: 1.5rem 1.2rem;
+            }
+            .faq-mini {
+                flex-direction: column;
+                padding: 1.5rem;
+            }
+            .section-title {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header class="hero">
+    <h1>模拟 · 漫游 · 重现</h1>
+    <div class="sub">
+        一个关于 pg模拟器 的叙述，<br>
+        与一种介于记录与再创造之间的方式。
+        <span> 专题 · 场景 </span>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="card-grid">
+
+        <!-- 第一段：背景 + 本质 -->
+        <section class="card">
+            <h2 class="section-title">为何模拟</h2>
+            <p>几年前，一些人开始尝试用数字工具复现旧时代的交互界面、硬件运行环境，甚至整台机器的“呼吸感”。这种实践后来被笼统地称作 <strong>pg模拟器</strong> —— 它并非单纯的兼容层或虚拟机，而是一种对特定计算氛围的还原尝试。从命令行闪烁的光标到早期图形界面的锯齿边缘，每一个细节都被重新审视。</p>
+            <p>在中文语境里，<a href="https://space-cn-pg.com" class="emph-link">pg模拟器</a> 逐渐从技术爱好者的自留地，变成了一个讨论“如何重现”而非“能否重现”的场域。许多参与者更关心的是手感、延迟、色彩偏移这类原本被忽略的质感。</p>
+        </section>
+
+        <!-- 第二段：自然介绍 / 特点 -->
+        <section class="card">
+            <h2 class="section-title">一种克制的方法</h2>
+            <p>与追求极致画质或性能的模拟方案不同，pg模拟器的设计思路往往偏向“够用就好”。开发者会刻意保留原始平台的内存占用模式、帧率波动，甚至花时间研究那个年代特有的噪点生成算法。这种克制让模拟结果带有某种不完美却真实的触感。</p>
+            <p>你可能会在某个深夜打开它，听到风扇声里夹杂着被模拟出来的、老式硬盘的寻道音。屏幕上的刷新线缓慢扫过，一切都不赶时间。 <span class="inline-tag">#延迟美学</span> <span class="inline-tag">#数字考古</span></p>
+        </section>
+
+        <!-- 第三段：使用场景 & 氛围 -->
+        <section class="card">
+            <h2 class="section-title">日常中的模拟场</h2>
+            <p>有人用它来运行早已停产的电子出版物，有人则单纯喜欢那些限色、低分辨率的视觉语言。在一间安静的书房里，一台现代笔记本运行着 <a href="https://space-cn-pg.com" class="emph-link">pg模拟器</a>，屏幕里是三十年前的文字编辑器——光标在绿色的磷光中跳动。这种体验常被称为“时间缓存”，像是把一段过去的计算过程封装后，放在今天重新播放。</p>
+            <p>不需要复杂的设置，也没有商业化包装。模拟器本身更像一个半成品、一个未完成的工作台，由使用者决定用它来承载什么。或许是某个旧游戏的开场，也或许是一段 Basic 代码的残影。</p>
+        </section>
+
+    </div>
+
+    <!-- FAQ 摘要 + 提示 -->
+    <div class="faq-mini">
+        <div>
+            <span class="q">▸ 常见疑问</span>
+        </div>
+        <div class="a">
+            “pg模拟器 是否需要专门的硬件？” —— 通常不需要。大多数模拟方案在普通个人电脑上就能流畅运行，具体取决于模拟的精度。
+        </div>
+        <div class="a">
+            “从哪里了解更多？” 关于模拟环境的介绍、配置方向与社区笔记，可在 <a href="https://space-cn-pg.com">pg模拟器</a> 页面上找到一些整理。
+        </div>
+    </div>
+
+    <!-- 页尾访问提示 -->
+    <div class="footer-note">
+        <p>—— 专题 · 一种关于重现的笔记 ——</p>
+        <p style="margin-top: 0.6rem;">更多叙述与资源索引 · <a href="https://space-cn-pg.com">pg模拟器</a></p>
+        <p style="margin-top: 1.2rem; font-size: 0.8rem; color: #7e8f8a;">模拟并非复制，而是一种带着距离的注视。</p>
+    </div>
+
+</main>
+
+</body>
+</html>
